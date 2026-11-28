@@ -66,6 +66,7 @@
 
 #include <cstring>
 #include <string>
+#include <vector>
 using namespace std;
 
 /*
@@ -82,7 +83,7 @@ using namespace std;
 
 /* Time  Complexity: O(N * k) */
 /* Space Complexity: O(N * k) */
-class Solution {
+class Solution_Top_Down__Memoization {
 private:
     const int MOD = 1e9 + 7;
     const int prime_mask = 0xAC; // 1010 1100
@@ -147,5 +148,80 @@ private:
         }
 
         return memo[idx][rem_k] = result;
+    }
+};
+
+
+
+
+/*
+    ------------
+    --- IDEA ---
+    ------------
+
+    TODO
+
+*/
+
+/* Time  Beats: 68.69% */
+/* Space Beats: 12.12% */
+
+/* Time  Complexity: O(N * k) */
+/* Space Complexity: O(N * k) */
+class Solutionx_Bottom_Up__Tabulation {
+private:
+    const int MOD = 1e9 + 7;
+
+    const int prime_mask = 0xAC; // 1010 1100
+                                 // 7654 3210
+
+public:
+    int beautifulPartitions(string s, int k, int minLength)
+    {
+        const int N = s.size();
+
+        if ( ! is_prime(s[0]) ||
+               is_prime(s[N-1]))
+        {
+            return 0;
+        }
+
+        if (N < k * minLength)
+            return 0;
+
+        vector<vector<long long>> dp(N+1, vector<long long>(k+1, 0));
+        dp[N][0] = 1;
+
+        for (int rem_k = 1; rem_k <= k; rem_k++)
+        {
+            long long suffix_sum = 0LL;
+
+            for (int idx = N-1; idx >= 0; idx--)
+            {
+                const int end_idx = idx + minLength - 1;
+
+                if (end_idx >= N)
+                    continue;
+                
+                // Current substring ENDS with a NON-prime, &&
+                // Next    substring either does NOT exist or it BEGINS with a PRIME
+                if ( ! is_prime(s[end_idx]) &&
+                    (end_idx == N-1 || is_prime(s[end_idx + 1])))
+                {
+                    suffix_sum = (suffix_sum + dp[end_idx + 1][rem_k - 1]) % MOD;
+                }
+
+                if (is_prime(s[idx]))
+                    dp[idx][rem_k] = suffix_sum;
+            }
+        }
+
+        return dp[0][k];
+    }
+
+private:
+    inline bool is_prime(char chr_digit)
+    {
+        return prime_mask & (1 << (chr_digit - '0'));
     }
 };
