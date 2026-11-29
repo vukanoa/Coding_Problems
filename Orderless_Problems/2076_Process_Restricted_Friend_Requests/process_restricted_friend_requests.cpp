@@ -80,6 +80,7 @@
 
 */
 
+#include <unordered_set>
 #include <vector>
 using namespace std;
 
@@ -158,9 +159,14 @@ public:
 
         return root_1 == root_2;
     }
+
+    int get_size(int root)
+    {
+        return size[root];
+    }
 };
 
-class Solution {
+class Solution_Brute {
 public:
     vector<bool> friendRequests(int n, vector<vector<int>>& restrictions, vector<vector<int>>& requests)
     {
@@ -206,6 +212,93 @@ public:
                 result.push_back(true);
                 dsu.union_components(u, v);
             }
+        }
+
+        return result;
+    }
+};
+
+
+
+
+/*
+    ------------
+    --- IDEA ---
+    ------------
+
+    TODO
+
+*/
+
+/* Time  Complexity: O((N + R) * log(N)  +  Q * alpha(N)) */
+/* Space Complexity: O(N + R)                             */
+class Solution_Optimal {
+public:
+    vector<bool> friendRequests(int n, vector<vector<int>>& restrictions, vector<vector<int>>& requests)
+    {
+        const int Q = requests.size();
+
+        vector<bool> result;
+        result.reserve(Q);
+
+        // Each component stores its restricted neighboring components
+        vector<unordered_set<int>> umap(n);
+
+        for (const auto& restriction : restrictions)
+        {
+            const int& x = restriction[0];
+            const int& y = restriction[1];
+
+            // bidirectional
+            umap[x].insert(y);
+            umap[y].insert(x);
+        }
+
+        DSU dsu(n);
+
+        for (const auto& request : requests)
+        {
+            const int& u = request[0];
+            const int& v = request[1];
+
+            int root_u = dsu.get_root(u);
+            int root_v = dsu.get_root(v);
+
+            if (root_u == root_v)
+            {
+                result.push_back(true);
+                continue;
+            }
+
+            // Check whether the two components are restricted
+            if (umap[root_u].find(root_v) != umap[root_u].end())
+            {
+                result.push_back(false);
+                continue;
+            }
+
+            result.push_back(true);
+
+            // Small-to-large merging
+            if (umap[root_u].size() < umap[root_v].size() ||
+               (umap[root_u].size() == umap[root_v].size() &&
+                dsu.get_size(root_u) < dsu.get_size(root_v)))
+            {
+                swap(root_u, root_v);
+            }
+
+            // Merge the smaller restriction set into the larger one
+            for (const int& neighbor : umap[root_v])
+            {
+                umap[neighbor].erase(root_v);
+
+                umap[neighbor].insert(root_u  );
+                umap[root_u  ].insert(neighbor);
+            }
+
+            umap[root_v].clear();
+
+            dsu.union_components(root_u, root_v);
         }
 
         return result;
