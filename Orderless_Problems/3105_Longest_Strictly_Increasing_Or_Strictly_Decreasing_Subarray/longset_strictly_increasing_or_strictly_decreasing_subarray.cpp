@@ -66,10 +66,7 @@ using namespace std;
     --- IDEA ---
     ------------
 
-    This is the first messy thought you probably have immediately upon reading
-    the problem.
-
-    Check out the 2nd Solutoin down below.
+    TOOD
 
 */
 
@@ -85,45 +82,39 @@ public:
         const int N = nums.size();
         int result = 0;
 
-        if (N == 1)
-            return 1;
-
-        int state = 0;
-        int curr = 1;
-
-        for (int i = 1; i < N; i++)
+        /********************/
+        /* Check Increasing */
+        /********************/
+        int i = 0;
+        while (i < N)
         {
-            if (nums[i-1] == nums[i])
+            if (i == 0 || (nums[i-1] >= nums[i]))
             {
-                state = 0;
-                curr = 1;
-            }
-            else if (nums[i-1] < nums[i])
-            {
-                if (state == 1)
-                {
-                    curr++;
-                }
-                else
-                {
-                    state = 1;
-                    curr = 2;
-                }
-            }
-            else if (nums[i-1] > nums[i])
-            {
-                if (state == 2)
-                {
-                    curr++;
-                }
-                else
-                {
-                    state = 2;
-                    curr = 2;
-                }
-            }
+                int start = i;
+                ++i;
+                while (i < N && nums[i-1] < nums[i])
+                    ++i;
 
-            result = max(result, curr);
+                result = max(result, i - start);
+            }
+        }
+
+        /********************/
+        /* Check DECREASING */
+        /********************/
+        i = 0;
+        while (i < N)
+        {
+            if (i == 0 || (nums[i-1] <= nums[i]))
+            {
+                int start = i;
+                ++i;
+                while (i < N && nums[i-1] > nums[i])
+                    ++i;
+
+
+                result = max(result, i - start);
+            }
         }
 
         return result;
