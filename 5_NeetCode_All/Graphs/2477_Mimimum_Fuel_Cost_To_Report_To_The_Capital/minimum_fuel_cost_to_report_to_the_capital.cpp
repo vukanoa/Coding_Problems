@@ -1,7 +1,3 @@
-#include <iostream>
-#include <vector>
-#include <unordered_map>
-
 /*
     ==============
     === MEDIUM ===
@@ -106,114 +102,79 @@
 
 */
 
+
+#include <cmath>
+#include <vector>
+using namespace std;
+
 /*
     ------------
     --- IDEA ---
     ------------
 
-    Input: roads = [[1,0],[0,2],[3,1],[1,4],[5,0]]
-           seats = 1
-
-    Instead of visualizing it like this:
-
-            3
-            |
-            1 -- 0 -- 2
-            |    |
-            4    5
-
-    Instead, you should visualize it as a Tree:
-
-
-               __1__
-              /  |  \
-             /   |   \
-            /    |    \
-           /     |     \
-          /      |      \
-         2       1       5
-                / \
-               /   \
-              /     \
-             4       3
-
-
-
-    Now we have to use the "acyclicness" property of the graph, that's why we
-    are only going have to check if the "next_city" is not a "prev_city".
-
-    Everything else is taken care of by itself simply by being an acyclic
-    graph.
-
-    Since the end goal is to get at city '0', we are going to look at it as in
-    the picture above(ASCII Drawing).
-
-    Now try to go through the code and everything will be clear. There is no
-    need for a detailed explanation.
-
-    The Solution should be obvious once you consider the fact that they said in
-    the Description:
-        "There is a tree (i.e., a connected, undirected graph with no cycles)"
-
-    Once you see that, if you've solved enough of Graph problems, it would and
-    should be obvious.
-
-    If it is NOT obvious, you should definitely try to solve easier ones first
-    and only once you master the basics and other more "typical" Graph problems
-    only then proceed to try and to this problem. Otherwise, it doesn't make
-    any sense.
-
-    It's "kind of" a specific one, in a way.(Not too specific, but enough)
-
-    Make sure you have solved easier and "more typical" ones, after that this
-    one will be fairly obvious.
+    TODO
 
 */
 
-/* Time  Beats: 52.76% */
-/* Space Beats: 30.05% */
+/* Time  Beats: 58.97% */
+/* Space Beats: 52.35% */
 
-/* Time  Complexity: O(n) */
-/* Space Complexity: O(n) */
+/* Time  Complexity: O(N) */
+/* Space Complexity: O(N) */
 class Solution {
 public:
     long long minimumFuelCost(vector<vector<int>>& roads, int seats)
     {
-        std::unordered_map<int, std::vector<int>> adj_list;
+        const int n = roads.size() + 1;
+        long long result = 0LL;
 
+        vector<vector<int>> adj_list(n, vector<int>());
         for (const auto& road : roads)
         {
-            adj_list[road[0]].push_back(road[1]);
-            adj_list[road[1]].push_back(road[0]);
+            const int& a = road[0];
+            const int& b = road[1];
+
+            // bidirectional
+            adj_list[a].push_back(b);
+            adj_list[b].push_back(a);
         }
 
-        long long fuel = 0;
-        for (int& next_city : adj_list[0])
-            dfs(adj_list, seats, fuel, next_city, 0);
+        for (const int& child : adj_list[0])
+        {
+            int representatives = dfs(child, 0, seats, adj_list, result);
+            int cars_from_child = static_cast<int>( ceil(1.0 * representatives / seats) );
 
-        return fuel;
+            result += cars_from_child;
+        }
+
+        return result;
     }
 
 private:
-    int dfs(std::unordered_map<int, std::vector<int>>& adj_list,
-            int& seats,
-            long long& fuel,
-            int& curr_city,
-            int  prev_city)
+    int dfs(int node, int parent, int seats, vector<vector<int>>& adj_list, long long& result)
     {
-        int representatives = 1;
+        if (adj_list[node].size() == 1) // It's a LEAF node (i.e. connected ONLY to its parent)
+            return 1;
 
-        for (int& next_city : adj_list[curr_city])
+
+        // From all nodes from its subtrees + 1 (i.e. current_node)
+        int total_representatives = 0;
+
+        for (const int& neighbor : adj_list[node])
         {
-            if (next_city == prev_city)
+            if (neighbor == parent)
                 continue;
 
-            representatives += dfs(adj_list, seats, fuel, next_city, curr_city);
+            const int& child = neighbor; // For better readability
+
+            int representatives = dfs(child, node, seats, adj_list, result);
+            int cars_from_child = static_cast<int>( ceil(1.0 * representatives / seats) );
+
+            result += 1LL * cars_from_child;
+
+            total_representatives += representatives;
         }
 
-        int cars = (int) std::ceil(1.0 * representatives / seats);
-        fuel += cars * 1; // Or just " += cars", but it's more verbose
-
-        return representatives;
+        return total_representatives + 1; // +1 for the representative from the CURRENT node
     }
 };
