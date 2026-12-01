@@ -309,7 +309,7 @@ public:
     }
 };
 
-class Solution {
+class Solution_Segment_Tree {
 public:
     vector<long long> rangeWeightedSum(vector<int>& nums, vector<vector<int>>& queries)
     {
@@ -344,6 +344,186 @@ public:
 
                 long long sum =           weighted_seg_tree.rsq(l, r) -
                                 (l - 1) * standard_seg_tree.rsq(l, r);
+
+                answer.push_back(sum);
+            }
+        }
+
+        return answer;
+    }
+};
+
+
+
+
+/*
+    ------------
+    --- IDEA ---
+    ------------
+
+    Exacltly the same as above, however the only "catch" here is that this
+    implementation of Fenwick Tree is a 1-based, therefore, each queries index
+    needs to have +1 added.
+
+*/
+
+/* Time  Beats: 99.89% */
+/* Space Beats: 95.63% */
+
+/* Time  Complexity: O(N * loqN  +  Q * logN) */
+/* Space Complexity: O(N)                     */
+class Sum_Fenwick {
+private:
+    vector<long long> fenwick_sum;
+    int n;
+
+public:
+    Sum_Fenwick(int n)
+        : n(n), fenwick_sum(n + 1, 0)
+    {}
+
+    void construct(vector<int>& nums)
+    {
+        const int N = nums.size();
+
+        for (int i = 1; i <= n; i++)
+        {
+            fenwick_sum[i] += nums[i-1];
+
+            int idx = i + (i & -i); // A part of
+
+            if (idx <= n)
+                fenwick_sum[idx] += fenwick_sum[i];
+        }
+    }
+
+    long long sum(int L, int R)
+    {
+        return prefix_sum(R) - prefix_sum(L - 1);
+    }
+
+    long long prefix_sum(int i)
+    {
+        long long sum = 0LL;
+
+        while (i > 0)
+        {
+            sum += fenwick_sum[i];
+
+            // Clear Last SET bit
+            i -= i & -i;
+        }
+
+        return sum;
+    }
+
+    void update(int i, long long delta)
+    {
+        while (i <= n)
+        {
+            fenwick_sum[i] += delta;
+
+            // Add Last SET bit
+            i += i & -i;
+        }
+    }
+};
+
+
+class Weighted_Fenwick { // 1-based
+private:
+    vector<long long> fenwick_sum;
+    int n;
+
+public:
+    Weighted_Fenwick(int n)
+        : n(n), fenwick_sum(n + 1, 0)
+    {}
+
+    void construct(vector<int>& nums)
+    {
+        const int N = nums.size();
+
+        for (int i = 1; i <= n; i++)
+        {
+            fenwick_sum[i] += 1LL * i * nums[i-1];
+
+            int idx = i + (i & -i); // A part of
+
+            if (idx <= n)
+                fenwick_sum[idx] += fenwick_sum[i];
+        }
+    }
+
+    long long sum(int L, int R)
+    {
+        return prefix_sum(R) - prefix_sum(L - 1);
+    }
+
+    long long prefix_sum(int i)
+    {
+        long long sum = 0LL;
+
+        while (i > 0)
+        {
+            sum += fenwick_sum[i];
+
+            // Clear Last SET bit
+            i -= i & -i;
+        }
+
+        return sum;
+    }
+
+    void update(int i, long long delta)
+    {
+        while (i <= n)
+        {
+            fenwick_sum[i] += delta;
+
+            // Add Last SET bit
+            i += i & -i;
+        }
+    }
+};
+
+class Solution_Fenwick_Tree {
+public:
+    vector<long long> rangeWeightedSum(vector<int>& nums, vector<vector<int>>& queries)
+    {
+        const int N = nums.size();
+        const int Q = queries.size();
+
+        vector<long long> answer;
+        answer.reserve(Q); // To prevenet repeated reallocations
+
+        Sum_Fenwick      standard_fenwick(N);
+        Weighted_Fenwick weighted_fenwick(N);
+
+        standard_fenwick.construct(nums);
+        weighted_fenwick.construct(nums);
+
+        for (const vector<int>& query : queries)
+        {
+            if (query[0] == 1)
+            {
+                const int& idx = query[1];
+                const int& val = query[2];
+
+                long long delta = val - nums[idx];
+
+                standard_fenwick.update(idx+1, delta);
+                weighted_fenwick.update(idx+1, (idx+1) * delta);
+
+                nums[idx] = val;
+            }
+            else // query[0] == 2
+            {
+                const int& l = query[1];
+                const int& r = query[2];
+
+                long long sum =           weighted_fenwick.sum(l+1, r+1) -
+                                1LL * l * standard_fenwick.sum(l+1, r+1);
 
                 answer.push_back(sum);
             }
