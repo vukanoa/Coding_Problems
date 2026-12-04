@@ -1,6 +1,3 @@
-#include <iostream>
-#include <vector>
-
 /*
     ==============
     === MEDIUM ===
@@ -61,6 +58,10 @@
 
 */
 
+#include <cstring>
+#include <string>
+using namespace std;
+
 /*
     ------------
     --- IDEA ---
@@ -70,60 +71,58 @@
 
 */
 
-/* Time  Beats: 79.94% */
-/* Space Beats: 59.47% */
+/* Time  Beats: 36.52% */
+/* Space Beats: 37.83% */
 
-/* Time  Complexity: O(n) */
-/* Space Complexity: O(1) */
+/* Time  Complexity: O(N * 26) --> O(N) */
+/* Space Complexity: O(N + 26) --> O(N) */
 class Solution {
+private:
+    static constexpr int MAX_N   = 1e5;
+    static constexpr int LETTERS = 26;
+
+    int memo[MAX_N][LETTERS + 1]; // -1            is at index 0,
+                                  //  0 (i.e. 'a') is at index 1
+                                  //  1 (i.e. 'b') is at index 1, etc.
+    
 public:
     int longestIdealString(string s, int k)
     {
-        vector<int> counts(26, 0);
-        int result = 0;
+        const int N = s.size();
 
-        for (int i = 0; i < s.size(); i++)
-        {
-            int idx = s[i]-'a';
+        /* Memset */
+        memset(memo, 0xff, sizeof(memo));
 
-            // Update count of current character based on surrounding characters
-            counts[idx] = check_count(idx, k, counts)+1;
-        }
-
-        for (int i = 0; i < counts.size(); i++)
-            result = max(result, counts[i]);
-
-        return result;
+        return solve(0, -1, s, k);
     }
 
 private:
-    // Function to check the count of consecutive characters within a range
-    int check_count(int idx, int k, vector<int>& counts)
+    int solve(int idx, int prev, string& s, int k)
     {
-        int result = 0;
-        int count = 0;
+        const int N = s.size();
 
-        int curr_idx = idx;
+        if (idx == N)
+            return 0;
 
-        // Count consecutive characters to the left
-        while (curr_idx >= 0 && count <= k)
+        if (memo[idx][prev + 1] != -1)
+            return memo[idx][prev + 1];
+
+        int skip = 0;
+        int take = 0;
+
+        if (prev == -1)
         {
-            result = max(result, counts[curr_idx]);
-            curr_idx--;
-            count++;
+            skip = 0 + solve(idx+1, prev        , s, k);
+            take = 1 + solve(idx+1, s[idx] - 'a', s, k);
+        }
+        else
+        {
+            skip = 0 + solve(idx+1, prev, s, k);
+
+            if (abs(prev - (s[idx] - 'a')) <= k)
+                take = 1 + solve(idx+1, s[idx] - 'a', s, k);
         }
 
-        curr_idx = idx;
-        count = 0;
-
-        // Count consecutive characters to the right
-        while (curr_idx < 26 && count <= k)
-        {
-            result = max(result, counts[curr_idx]);
-            curr_idx++;
-            count++;
-        }
-
-        return result;
+        return memo[idx][prev+1] = max(skip, take);
     }
 };
