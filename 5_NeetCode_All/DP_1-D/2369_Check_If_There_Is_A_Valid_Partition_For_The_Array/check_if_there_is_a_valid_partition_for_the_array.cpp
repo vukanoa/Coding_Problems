@@ -1,6 +1,3 @@
-#include <iostream>
-#include <vector>
-
 /*
     ==============
     === MEDIUM ===
@@ -56,78 +53,58 @@
 
 */
 
-/*
-    ------------
-    --- IDEA ---
-    ------------
+#include <cstring>
+#include <vector>
+#include <algorithm>
+using namespace std;
 
-    This is the Brute Force way of solving this problem.
-    This code gives TLE(Time Limit Exceeded).
-
-*/
-
-/* Time  Complexity: O(2^n) */
-/* Space Complexity: O(n) */
-class Solution_Backtracking_Brute_Force {
-public:
-    bool validPartition(std::vector<int>& nums)
-    {
-        return backtracking(nums, {}, 0);
-    }
-
+class Solution_Top_Down__Memoization__TLEEE {
 private:
-    bool backtracking(std::vector<int>& nums,
-                      std::vector<int>  subarray,
-                      int start)
+    static constexpr int MAX_N = 1e5;
+    int memo[MAX_N];
+    
+public:
+    bool validPartition(vector<int>& nums)
     {
-        if (start == nums.size())
-            return true;
+        const int N = nums.size();
 
-        for (int i = start; i < nums.size(); i++)
-        {
-            subarray.push_back(nums[i]);
+        /* Memset */
+        memset(memo, 0xff, sizeof(memo));
 
-            if (subarray.size() < 2)
-                continue;
-
-            if (subarray.size() == 2 && valid(subarray))
-            {
-                if (backtracking(nums, {}, i+1))
-                    return true;
-
-                continue;
-            }
-            else if (subarray.size() == 2 && !valid(subarray))
-            {
-                if (subarray[0] == subarray[1]-1)
-                    continue;
-
-                return false;
-            }
-            else
-            {
-                if (!valid(subarray))
-                    return false;
-
-                return backtracking(nums, {}, i+1);
-            }
-        }
-
-        return false;
+        int result = solve(0, nums);
+        return result == 1;
     }
-
-    bool valid(std::vector<int>& subarray)
+    
+private:
+    int solve(int idx, vector<int>& nums)
     {
-        if (subarray.size() < 2 || subarray.size() > 3)
-            return false;
+        const int N = nums.size();
 
-        if (subarray.size() == 2)
-            return subarray[0] == subarray[1];
+        if (idx == N)
+            return 1;
 
-        if (subarray[0] == subarray[1] && subarray[1] == subarray[2])
-            return true;
+        if (memo[idx] != -1)
+            return memo[idx];
 
-        return subarray[0] == subarray[1]-1 && subarray[1] == subarray[2]-1;
+        int one = -1;
+        int two = -1;
+        int thr = -1;
+
+        int rem_elems = N - idx;
+        
+        // size=2 
+        if (rem_elems >= 2 && nums[idx] == nums[idx+1])
+            one = solve(idx+2, nums);
+
+        // size=3
+        if (rem_elems >= 3 && nums[idx] == nums[idx+1] && nums[idx+1] == nums[idx+2])
+            two = solve(idx+3, nums);
+
+        if (rem_elems >= 3 && (nums[idx] + 1 == nums[idx+1]) && (nums[idx+1] + 1 == nums[idx+2]))
+            thr = solve(idx+3, nums);
+
+
+        return memo[idx] = max( {one, two, thr} );
     }
 };
 
@@ -139,147 +116,45 @@ private:
     --- IDEA ---
     ------------
 
-    Transform the upper "Backtracking" Solution to DP Solution by caching the
-    information.
+    Basic DP problem. Simiar to famous Blind75 problem "Word Break".
 
 */
 
-/* Time  Beats: 5.06% */
-/* Space Beats: 5.06% */
+/* Time  Beats: 44.97% */
+/* Space Beats: 83.56% */
 
-/* Time  Complexity: O(2^n) */ // Same in the worst case, but faster on average
-/* Space Complexity: O(n)   */
-class Solution_Memoization {
+/* Time  Complexity: O(N) */
+/* Space Complexity: O(N) */
+class Solution_Bottom_Up__Tabulation {
 public:
-    bool validPartition(std::vector<int>& nums)
+    bool validPartition(vector<int>& nums)
     {
-        int n = nums.size();
-        std::vector<std::vector<bool>> dp(2, std::vector<bool>(n, false));
+        const int N = nums.size();
 
-        return dfs(nums, {}, dp, 0);
-    }
+        vector<bool> dp(N+1, false);
+        dp[N] = true;
 
-private:
-    bool dfs(std::vector<int>& nums,
-                      std::vector<int>  subarray,
-                      std::vector<std::vector<bool>>& dp,
-                      int start)
-    {
-        if (start == nums.size())
-            return true;
-
-        if (dp[0][start] || dp[1][start])
-            return false;
-
-        for (int i = start; i < nums.size(); i++)
+        for (int i = N-1; i >= 0; i--)
         {
-            subarray.push_back(nums[i]);
+            bool one = false;
+            bool two = false;
+            bool thr = false;
 
-            if (subarray.size() < 2)
-                continue;
+            if ((N - i) >= 2)
+                one = nums[i] == nums[i+1] && dp[i+2];
 
-            if (subarray.size() == 2 && valid(subarray))
-            {
-                if (dfs(nums, {}, dp, i+1))
-                    return true;
+            if ((N - i) >= 3)
+                two = nums[i] == nums[i+1] &&
+                      nums[i] == nums[i+2] && dp[i+3];
 
-                continue;
-            }
-            else if (subarray.size() == 2 && !valid(subarray))
-            {
-                if (subarray[0] == subarray[1]-1)
-                    continue;
-
-                dp[0][start] = true;
-
-                return false;
-            }
-            else
-            {
-                if (!valid(subarray))
-                {
-                    dp[1][start] = true;
-                    return false;
-                }
-
-                if (dfs(nums, {}, dp, i+1))
-                    return true;
-
-                dp[1][start] = true;
-                return false;
-            }
-        }
-
-        if (subarray.size() == 2)
-            dp[0][start] = true;
-        else if (subarray.size() == 3)
-            dp[1][start] = true;
-
-        return false;
-    }
-
-    bool valid(std::vector<int>& subarray)
-    {
-        if (subarray.size() < 2 || subarray.size() > 3)
-            return false;
-
-        if (subarray.size() == 2)
-            return subarray[0] == subarray[1];
-
-        if (subarray[0] == subarray[1] && subarray[1] == subarray[2])
-            return true;
-
-        return subarray[0] == subarray[1]-1 && subarray[1] == subarray[2]-1;
-    }
-};
+            if ((N - i) >= 3)
+                thr = (nums[i] + 1) == nums[i+1] &&
+                      (nums[i] + 2) == nums[i+2] && dp[i+3];
 
 
-
-
-/*
-    ------------
-    --- IDEA ---
-    ------------
-
-    This one is reminiscent of a "Word Break" problem from Blind75.
-
-*/
-
-/* Time  Beats: 75.19% */
-/* Space Beats: 54.52% */
-
-/* Time  Complexity: O(n) */
-/* Space Complexity: O(n) */
-class Solution_DP {
-public:
-    bool validPartition(std::vector<int>& nums)
-    {
-        int n = nums.size();
-
-        std::vector<int> dp(n+1, false);
-        dp[n]   = true;
-        dp[n-2] = nums[n-2] == nums[n-1];
-
-        for (int i = n-3; i >= 0; i--)
-        {
-            if ((valid_2(nums, i) && dp[i+2]) || (valid_3(nums, i) && dp[i+3]))
-                dp[i] = true;
+            dp[i] = one || two || thr;
         }
 
         return dp[0];
-    }
-
-private:
-    bool valid_2(std::vector<int>& nums, int i)
-    {
-        return nums[i] == nums[i+1];
-    }
-
-    bool valid_3(std::vector<int>& nums, int i)
-    {
-        if (nums[i] == nums[i+1] && nums[i+1] == nums[i+2])
-            return true;
-
-        return nums[i] == nums[i+1] - 1 && nums[i+1] == nums[i+2] - 1;
     }
 };
