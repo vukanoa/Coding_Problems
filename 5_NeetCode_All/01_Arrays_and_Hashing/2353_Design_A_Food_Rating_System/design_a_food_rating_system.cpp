@@ -1,5 +1,3 @@
-#include <iostream>
-
 /*
     ==============
     === MEDIUM ===
@@ -122,6 +120,13 @@
 
 */
 
+#include <map>
+#include <set>
+#include <string>
+#include <unordered_map>
+#include <vector>
+using namespace std;
+
 /*
     ------------
     --- IDEA ---
@@ -141,48 +146,42 @@
 */
 /* Space Complexity: O(n) */
 class FoodRatings {
+private:
+    unordered_map<string, std::map<int, std::set<string>, greater<int>>> best_for_cuisine;
+    unordered_map<string, int> rating_of_food;
+    unordered_map<string, string> cuisine_of_food;
+
 public:
-    // Time: O(nlogn)
     FoodRatings(vector<string>& foods, vector<string>& cuisines, vector<int>& ratings)
     {
-        int n = foods.size();
-        for (int i = 0; i < n; i++)
+        const int N = foods.size();
+
+        for (int i = 0; i < N; i++)
         {
-            rank[cuisines[i]].insert({ratings[i], foods[i]});
-            food2cuisine[foods[i]] = cuisines[i];
-            food2rating[foods[i]] = ratings[i];
+            rating_of_food[foods[i]]  = ratings[i];
+            cuisine_of_food[foods[i]] = cuisines[i];
+
+            best_for_cuisine[cuisines[i]][ratings[i]].insert(foods[i]);
         }
     }
-
-    // Time: O(logn)
+    
     void changeRating(string food, int newRating)
     {
-        auto& cuisine = food2cuisine[food];
-        rank[cuisine].erase({food2rating[food], food});
-        rank[cuisine].insert({newRating, food});
-        food2rating[food] = newRating;
-    }
+        int    curr_rating  = rating_of_food[food];
+        string curr_cuisine = cuisine_of_food[food];
 
-    // Time: O(1)
+        best_for_cuisine[curr_cuisine][curr_rating].erase(food);
+        if (best_for_cuisine[curr_cuisine][curr_rating].empty())
+            best_for_cuisine[curr_cuisine].erase(curr_rating);
+        
+        best_for_cuisine[curr_cuisine][newRating].insert(food);
+        rating_of_food[food] = newRating;
+    }
+    
     string highestRated(string cuisine)
     {
-        return (rank[cuisine].begin())->second;
+        return *best_for_cuisine[cuisine].begin()->second.begin();
     }
-
-private:
-    // Space: O(n)
-    struct compare{
-        bool operator() (const pair<int, string>& a, const pair<int, string>& b) const
-        {
-            if (a.first == b.first) return (a.second < b.second);
-            return (a.first > b.first);
-        }
-    };
-
-    // {cuisine} -> {rating, food}
-    unordered_map<string, set<pair<int, string>, compare>> rank;
-    unordered_map<string, string> food2cuisine;
-    unordered_map<string, int> food2rating;
 };
 
 /**
