@@ -117,3 +117,67 @@ public:
         return nums;
     }
 };
+
+
+
+
+/*
+    ------------
+    --- IDEA ---
+    ------------
+
+    TODO
+
+*/
+
+/* Time  Beats: 100.00% */
+/* Space Beats: 100.00% */
+
+/* Time  Complexity: O(N) */
+/* Space Complexity: O(1) */
+class Solution_Linear {
+public:
+    vector<int> rearrangeArray(vector<int>& nums, long long k)
+    {
+        const int N = nums.size();
+
+        int min_idx = 0;
+        for (int i = 1; i < N; i++)
+        {
+            if (nums[i] < nums[min_idx])
+                min_idx = i;
+        }
+        swap(nums[0], nums[min_idx]);
+
+
+        int max_idx = 0;
+        for (int i = 1; i < N; i++)
+        {
+            if (nums[i] > nums[max_idx])
+                max_idx = i;
+        }
+        swap(nums[N - 1], nums[max_idx]);
+
+
+        long long prefix_sum = 0LL;
+        for (int i = 0; i < N; i++)
+        {
+            prefix_sum += nums[i];
+
+            if (prefix_sum == k)
+            {
+                if (i == N-1 || nums[0] == nums[N-1])
+                    return {};
+
+                if (nums[i] < nums[N-1])
+                    swap(nums[i], nums[N-1]);
+                else
+                    swap(nums[0], nums[N-1]);
+
+                break;
+            }
+        }
+
+        return nums;
+    }
+};
