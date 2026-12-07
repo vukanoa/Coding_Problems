@@ -61,8 +61,8 @@
 */
 
 #include <algorithm>
-#include <numeric>
 #include <string>
+#include <unordered_map>
 #include <vector>
 using namespace std;
 
@@ -78,30 +78,36 @@ using namespace std;
 /* Time  Beats: 99.54% */
 /* Space Beats: 72.79% */
 
-/* Time  Complexity: O(N * logN) */
-/* Space Complexity: O(N)        */
+/* Time  Complexity: O(V * logV  +  E * alpha(V)) */
+/* Space Complexity: O(N)                         */
 class DSU {
-public:
-    vector<int> rank;
+private:
     vector<int> parent;
+    vector<int> size;
 
-    DSU(int n)
+    int components;
+
+public:
+    DSU (int n)
     {
-        rank.assign(n, 1);
+        components = n;
 
         parent.resize(n);
-        iota(parent.begin(), parent.end(), 0);
-        // iota(parent.begin(), parent.end(), 1);
+        size.resize(n);
+
+        for (int i = 0; i < n; i++)
+        {
+            parent[i] = i;
+            size[i]   = 1;
+        }
     }
 
-    int find_root_node(int node)
+    int get_root(int node)
     {
-        // Get root parent
         while (node != parent[node])
         {
-            // Huge Optimization (From O(n) to Amortized O(1) Time Complexity)
-            // If there is no grandparent, nothing will happen
-            parent[node] = parent[parent[node]];
+            /* Inverse Ackerman function, <= 5 for ALL practical inputs */
+            parent[node] = parent[parent[node]]; // O(alpha(V)) --> O(1)
 
             node = parent[node];
         }
@@ -109,22 +115,33 @@ public:
         return node;
     }
 
-    bool union_components(int node1, int node2)
+    bool union_components(int node_1, int node_2)
     {
-        int root1 = find_root_node(node1);
-        int root2 = find_root_node(node2);
+        int root_1 = get_root(node_1); // O(alpha(V)) --> O(1)
+        int root_2 = get_root(node_2); // O(alpha(V)) --> O(1)
 
-        if (root1 == root2)
-            return false;
+        if (root_1 == root_2) // They're alreayd within the same component
+            return false; // WE have NOT perform a MERGE (i.e. "Union")
 
-        if (rank[root1] < rank[root2])
-            swap(root1, root2);
+        parent[root_2] = root_1;
+        size[root_1]  += size[root_2];
 
-        // Make sure that to merge TOWARDS the smaller node, i.e. root1
-        parent[root2] = root1;
-        rank[root1] += rank[root2];
+        --components; // SInce we have merged 2 components into 1
 
-        return true;
+        return true; // We have INDEED perorm a MERGE (i.e. "Union")
+    }
+
+    int number_of_components()
+    {
+        return components;
+    }
+
+    bool are_connected(int node_1, int node_2)
+    {
+        int root_1 = get_root(node_1); // O(alpha(V)) --> O(1)
+        int root_2 = get_root(node_2); // O(alpha(V)) --> O(1)
+
+        return root_1 == root_2;
     }
 };
 
@@ -133,36 +150,39 @@ public:
     string smallestStringWithSwaps(string s, vector<vector<int>>& pairs)
     {
         const int N = s.size();
+
+        const int V = N;
+        const int E = pairs.size();
+
+
         DSU dsu(N);
 
-        // Build connected components
-        for (const auto& p : pairs)
-            dsu.union_components(p[0], p[1]);
-
-        // Group indices by root
-        vector<vector<int>> component_indices(N);
-        for (int i = 0; i < N; i++)
+        for (const auto& pair : pairs)
         {
-            int root = dsu.find_root_node(i);
-            component_indices[root].push_back(i);
+            const int& a = pair[0];
+            const int& b = pair[1];
+
+            // Union
+            dsu.union_components(a, b);
         }
 
-        // For each component, collect letters, sort, and put back
-        for (auto& indices : component_indices)
+        unordered_map<int, vector<char>> letters_of_group;
+
+        for (int i = 0; i < N; i++)
         {
-            if (indices.empty())
-                continue;
+            int group = dsu.get_root(i);
+            letters_of_group[group].push_back(s[i]);
+        }
 
-            string collected = "";
-            for (const int& idx : indices)
-                collected += s[idx];
+        for (auto& [group, letters] : letters_of_group)
+            sort(letters.begin(), letters.end(), greater<char>()); // sort DESC
 
-            /* Sort */
-            sort(collected.begin(), collected.end());
-            sort(indices.begin(), indices.end());
+        for (int i = 0; i < N; i++)
+        {
+            int group = dsu.get_root(i);
 
-            for (int i = 0; i < static_cast<int>(indices.size()); i++)
-                s[indices[i]] = collected[i];
+            s[i] = letters_of_group[group].back();
+            letters_of_group[group].pop_back();
         }
 
         return s;
