@@ -61,6 +61,7 @@
 
 #include <algorithm>
 #include <cstring>
+#include <deque>
 #include <vector>
 using namespace std;
 
@@ -260,7 +261,7 @@ public:
 /* Space Beats:  37.90% */
 
 /* Time  Complexity: O(N) */
-/* Space Complexity: O(1) */
+/* Space Complexity: O(N) */
 class Solution_Bottom_Up__Tabulation_2 {
 public:
     int peopleAwareOfSecret(int n, int delay, int forget)
@@ -289,5 +290,62 @@ public:
             know = (know + dp[i]) % MOD;
         
         return know;
+    }
+};
+
+
+
+
+/*
+    ------------
+    --- IDEA ---
+    ------------
+
+    TODO
+
+*/
+
+/* Time  Beats: 52.51% */
+/* Space Beats: 10.50% */
+
+/* Time  Complexity: O(N) */
+/* Space Complexity: O(N) */
+class Solution_Queue_Simulation {
+public:
+    int peopleAwareOfSecret(int n, int delay, int forget)
+    {
+        const int MOD = 1e9 + 7;
+
+        deque<pair<int, int>> share;
+        deque<pair<int, int>> know;
+        know.emplace_back(1, 1);
+
+        int know_count  = 1;
+        int share_count = 0;
+        for (int i = 2; i <= n; i++)
+        {
+            if ( ! know.empty() && know[0].first == i - delay)
+            {
+                know_count  = (know_count  - know[0].second + MOD) % MOD;
+                share_count = (share_count + know[0].second      ) % MOD;
+
+                share.push_back(know[0]);
+                know.pop_front();
+            }
+
+            if ( ! share.empty() && share[0].first == i - forget)
+            {
+                share_count = (share_count - share[0].second + MOD) % MOD;
+                share.pop_front();
+            }
+
+            if ( ! share.empty())
+            {
+                know_count = (know_count + share_count) % MOD;
+                know.emplace_back(i, share_count);
+            }
+        }
+
+        return (know_count + share_count) % MOD;
     }
 };
