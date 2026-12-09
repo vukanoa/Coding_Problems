@@ -172,7 +172,7 @@ public:
 
 /* Time  Complexity: O(N^2) */ // Acceptable for Constraints where N=1000
 /* Space Complexity: O(N)   */
-class Solution_Memoization {
+class Solution_Top_Down__Memoization {
 private:
     const int MOD = 1e9 + 7;
     int memo[1001];
@@ -221,7 +221,7 @@ private:
 
 /* Time  Complexity: O(N^2) */ // Acceptable for Constraints where N=1000
 /* Space Complexity: O(N)   */
-class Solution_Bottom_Up {
+class Solution_Bottom_Up__Tabulation {
 public:
     int peopleAwareOfSecret(int n, int delay, int forget)
     {
@@ -241,5 +241,53 @@ public:
         }
 
         return dp[n];
+    }
+};
+
+
+
+
+/*
+    ------------
+    --- IDEA ---
+    ------------
+
+    TODO
+
+*/
+
+/* Time  Beats: 100.00% */
+/* Space Beats:  37.90% */
+
+/* Time  Complexity: O(N) */
+/* Space Complexity: O(1) */
+class Solution_Bottom_Up__Tabulation_2 {
+public:
+    int peopleAwareOfSecret(int n, int delay, int forget)
+    {
+        const int MOD = 1e9 + 7;
+
+        vector<long long> dp(n+1, 0LL);
+        dp[1] = 1;
+
+        for (int day = 2; day <= n; day++)
+        {
+            long long share = 0LL;
+
+            if (day - delay > 0)
+                share = (share + dp[day - delay] + MOD) % MOD;
+
+            if (day - forget > 0)
+                share = (share - dp[day - forget] + MOD) % MOD;
+
+            dp[day] = share;
+        }
+
+        long know = 0;
+        
+        for (int i = n - forget + 1; i <= n; i++)
+            know = (know + dp[i]) % MOD;
+        
+        return know;
     }
 };
