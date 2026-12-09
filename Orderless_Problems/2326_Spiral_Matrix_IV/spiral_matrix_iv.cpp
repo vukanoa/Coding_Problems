@@ -1,6 +1,3 @@
-#include <iostream>
-#include <vector>
-
 /*
     ==============
     === MEDIUM ===
@@ -54,16 +51,19 @@
 
 */
 
-/**
- * Definition for singly-linked list.
- * struct ListNode {
- *     int val;
- *     ListNode *next;
- *     ListNode() : val(0), next(nullptr) {}
- *     ListNode(int x) : val(x), next(nullptr) {}
- *     ListNode(int x, ListNode *next) : val(x), next(next) {}
- * };
- */
+#include <vector>
+using namespace std;
+
+
+// Definition for singly-linked list.
+struct ListNode {
+    int val;
+    ListNode *next;
+    ListNode() : val(0), next(nullptr) {}
+    ListNode(int x) : val(x), next(nullptr) {}
+    ListNode(int x, ListNode *next) : val(x), next(next) {}
+};
+
 
 /*
     ------------
@@ -126,5 +126,131 @@ public:
         }
 
         return matrix;
+    }
+};
+
+
+
+
+/*
+    ------------
+    --- IDEA ---
+    ------------
+
+    TODO
+
+*/
+
+/* Time  Beats: 65.71% */
+/* Space Beats: 85.73% */
+
+/* Time  Complexity: O(ROWS * COLS) */
+/* Space Complexity: O(ROWS * COLS) */
+class Solution_2 {
+public:
+    vector<vector<int>> spiralMatrix(int m, int n, ListNode* head)
+    {
+        const int ROWS = m;
+        const int COLS = n;
+
+        vector<vector<int>> mat(ROWS, vector<int>(COLS, -1));
+
+        int dir = 0; // 0=RIGHT, 1=DOWN, 2=LEFT, 3=UP
+        int i = 0;
+
+        int row = 0;
+        int col = 0;
+        while (head != nullptr)
+        {
+            int amount = 0;
+            switch (dir)
+            {
+                case 0:
+                    amount = COLS - i;
+                    while (amount > 0)
+                    {
+                        mat[row][col] = head->val;
+
+                        head = head->next;
+                        if (head == nullptr)
+                            break;
+
+                        ++col;
+                        
+                        // decrement
+                        --amount;
+                    }
+                    ++row;
+                    --col;
+
+                    ++i;
+                    
+                    break;
+                
+                case 1:
+                    amount = ROWS - i;
+                    while (amount > 0)
+                    {
+                        mat[row][col] = head->val;
+
+                        head = head->next;
+                        if (head == nullptr)
+                            break;
+
+                        ++row;
+                        
+                        // decrement
+                        --amount;
+                    }
+                    --row;
+                    --col;
+                    break;
+                
+                case 2:
+                    amount = COLS - i;
+                    while (amount > 0)
+                    {
+                        mat[row][col] = head->val;
+
+                        head = head->next;
+                        if (head == nullptr)
+                            break;
+
+                        --col;
+                        
+                        // decrement
+                        --amount;
+                    }
+                    --row;
+                    ++col;
+
+                    ++i;
+                    
+                    break;
+                
+                case 3:
+                    amount = ROWS - i;
+                    while (amount > 0)
+                    {
+                        mat[row][col] = head->val;
+
+                        head = head->next;
+                        if (head == nullptr)
+                            break;
+
+                        --row;
+                        
+                        // decrement
+                        --amount;
+                    }
+                    ++row;
+                    ++col;
+                    break;
+            }
+
+            dir = (dir + 1) % 4;
+        }
+
+        return mat;
     }
 };
