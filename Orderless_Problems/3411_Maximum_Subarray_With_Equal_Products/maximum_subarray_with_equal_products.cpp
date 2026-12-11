@@ -71,96 +71,54 @@ using namespace std;
     --- IDEA ---
     ------------
 
-    There is not better than than a simple Brute-Force here.
+    There is no better Solution than than a simple Brute Force here.
 
 */
 
-/* Time  Beats: 30.77% */
-/* Space Beats: 46.15% */
+/* Time  Beats: 50.16% */
+/* Space Beats: 73.31% */
 
-/* Time  Complexity: O(n^2) */
-/* Space Complexity: O(n)   */
+/* Time  Complexity: O(N^2) */
+/* Space Complexity: O(1)   */
 class Solution {
-public:
-    int maxLength(vector<int>& nums) 
-    {
-        const int N = nums.size();
-
-        int max_len = 0;
-        for (int i = 0; i < N; ++i) 
-        {
-            int curr_GCD = nums[i];
-            int curr_LCM = nums[i];
-
-            double reciprocal = 1.0 / nums[i];
-            
-            for (int j = i; j < N; ++j) 
-            {
-                if (i < j) 
-                {
-                    curr_GCD = gcd(curr_GCD, nums[j]);
-                    curr_LCM = lcm(curr_LCM, nums[j]); 
-
-                    reciprocal /= nums[j];
-                }
-
-                if (curr_GCD * curr_LCM * reciprocal > 0.99999999) 
-                    max_len = max(max_len, j - i + 1);
-            }
-        }
-
-        return max_len;
-    }
-};
-
-
-
-
-/*
-    ------------
-    --- IDEA ---
-    ------------
-
-    There is not better than than a simple Brute-Force here. This is just
-    another way to impement it.
-
-*/
-
-/* Time  Beats: 61.54% */
-/* Space Beats: 30.77% */
-
-/* Time  Complexity: O(n^2) */
-/* Space Complexity: O(n)   */
-class Solution_2 {
 public:
     int maxLength(vector<int>& nums)
     {
         const int N = nums.size();
 
         int result = 0;
-        for (int i = 0; i < N; i++)
+        for (int start = 0; start < N; start++)
         {
-             int product = 1;
-             int curr_GCD = nums[i];
-             int curr_LCM = nums[i];
+             unsigned long long product = 1LL; // "neutral" element for Multiplication
+
+             int curr_GCD = nums[start];
+             int curr_LCM = nums[start];
 
              int max_LCM = 1e9;
 
-             for (int j = i; j < N; j++)
+             for (int end = start; end < N; end++)
              {
-                product *= static_cast<long long>(nums[j]);
+                product *= 1ULL * nums[end];
 
-                if (product > max_LCM)
-                    break;
+                curr_GCD = my_gcd(curr_GCD, nums[end]);
+                curr_LCM = my_lcm(curr_LCM, nums[end]);
 
-                curr_GCD = gcd(curr_GCD, nums[j]);
-                curr_LCM = lcm(curr_LCM, nums[j]);
-
-                if (product == curr_GCD * curr_LCM)
-                    result = max(result, j-i+1);
+                if (product == 1ULL * curr_GCD * curr_LCM)
+                    result = max(result, end - start + 1);
              }
         }
 
         return result;
+    }
+
+private:
+    int my_gcd(int a, int b)
+    {
+        return b == 0 ? a : my_gcd(b, a % b);
+    }
+
+    int my_lcm(int a, int b)
+    {
+        return (a / my_gcd(a, b)) * b;
     }
 };
