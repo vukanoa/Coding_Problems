@@ -92,7 +92,7 @@ using namespace std;
     The Brute-force would be to build the tree using DSU(Disjoint set Union)
     for every possible removal.
 
-    Since there are n-1 edgesm which we can consider N, in order to pick which
+    Since there are n-1 edgesm, which we can consider N, in order to pick which
     two DISTINCT to remove, we know we have: "n choose k" possibilities.
 
     That is:
@@ -111,6 +111,7 @@ using namespace std;
     That makes it O(N^3) which is unacceptable since n=1000.
     Since n is up to 1000, we know our Time Complexity target goal is O(N^2).
 
+
     The key insight is that the structure of the components is always the same
     relative to the cuts. When we cut an edge, we sever a subtree from the rest
     of the tree. If we could instantly know the XOR sum of any subtree, we
@@ -118,20 +119,17 @@ using namespace std;
 
     This leads to a two-phase strategy:
 
-        + Pre-computation Phase: Go through the tree once and calculate the XOR
-                                 sum for every possible subtree. We'll use a
-                                 single Depth First Search (DFS) for this.
-                                 While we're at it, we'll also figure out which
-                                 nodes belong to which subtree(the descendants)
+        + Precomputation Phase: Go through the tree once and calculate the XOR
+                                sum for every possible subtree. We'll use a
+                                single Depth First Search (DFS) for this.
+                                While we're at it, we'll also figure out which
+                                nodes belong to which subtree(the descendants)
 
         + Calculation Phase: Iterate through all valid pairs of edges to cut.
                              Using our pre-computed data, we can find the XOR
                              sums of the three resulting components in constant
                              O(1) time.
 
-    Think of it like cooking: instead of running to the store for each
-    ingredient while making a dish, we get everything ready on the counter
-    first. Our DFS is the prep work!
 */
 
 /* Time  Beats: 27.77% */
@@ -148,6 +146,7 @@ public:
     int minimumScore(vector<int>& nums, vector<vector<int>>& edges)
     {
         const int N = nums.size();
+        int result = INT_MAX;
 
         adj_list.assign(N, vector<int>());
         subtree_xor.assign(N, 0);
@@ -155,17 +154,20 @@ public:
 
         for (const auto& edge : edges)
         {
-            /* Since the Tree has UNDIRECTED edges */
-            adj_list[edge[0]].push_back(edge[1]);
-            adj_list[edge[1]].push_back(edge[0]);
+            const int& a = edge[0];
+            const int& b = edge[1];
+
+            // UNDIRECTED edges
+            adj_list[a].push_back(b);
+            adj_list[b].push_back(a);
         }
 
-        /* Pre-components Phase */
+        /* Precompute Phase */
         dfs(0, -1, nums);
 
         /* Calculation Phase */
         int total_xor = subtree_xor[0];
-        int result = INT_MAX;
+
         for (int i = 1; i < N; i++)
         {
             for (int j = i+1; j < N; j++)
@@ -173,31 +175,33 @@ public:
                 int xor_i = subtree_xor[i];
                 int xor_j = subtree_xor[j];
 
-                int val1;
-                int val2;
-                int val3;
+                int one;
+                int two;
+                int rest;
 
                 if (descendants[i].count(j)) // j is in i's subtree
                 {
-                    val1 = xor_j;
-                    val2 = xor_i ^ xor_j;
-                    val3 = total_xor ^ xor_i;
+                    one  = xor_j;
+                    two  = xor_i ^ xor_j;
+                    rest = total_xor ^ xor_i;
                 }
                 else if (descendants[j].count(i)) // i is in j's subtree
                 {
-                    val1 = xor_i;
-                    val2 = xor_j ^ xor_i;
-                    val3 = total_xor ^ xor_j;
+                    one  = xor_i;
+                    two  = xor_j ^ xor_i;
+                    rest = total_xor ^ xor_j;
                 }
                 else // Independent subtrees
                 {
-                    val1 = xor_i;
-                    val2 = xor_j;
-                    val3 = total_xor ^ xor_i ^ xor_j;
+                    one  = xor_i;
+                    two  = xor_j;
+                    rest = total_xor ^ xor_i ^ xor_j;
                 }
 
-                int score = max( {val1, val2, val3} ) - min( {val1, val2, val3} );
-                result = min(result, score);
+                int min_x = min( {one, two, rest} );
+                int max_x = max( {one, two, rest} );
+
+                result = min(result, max_x - min_x);
             }
         }
 
@@ -210,7 +214,7 @@ private:
         subtree_xor[node] = nums[node];
         descendants[node].insert(node);
 
-        for (int neighbor : adj_list[node])
+        for (const int& neighbor : adj_list[node])
         {
             if (neighbor == parent)
                 continue;
