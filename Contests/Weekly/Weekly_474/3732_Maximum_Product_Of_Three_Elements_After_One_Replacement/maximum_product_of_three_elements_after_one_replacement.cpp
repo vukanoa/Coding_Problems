@@ -73,81 +73,24 @@ using namespace std;
 
 */
 
-/* Time  Beats: 49.36% */
-/* Space Beats: 96.47% */
+/* Time  Beats: 28.98% */
+/* Space Beats: 59.59% */
 
 /* Time  Complexity: O(N * logN) */
-/* Space Complexity: O(logN)     */ // This is SC of C++'s Intro Sort
+/* Space Complexity: O(N)        */
 class Solution {
 public:
     long long maxProduct(vector<int>& nums)
     {
         const int N = nums.size();
-        long long result = 0LL;
 
-        const int SMALLEST_VAL = -1 * 1e5;
-        const int LARGEST_VAL  = 1e5;
-
-        /* Sort in ASCENDING order */
+        /* Sort */
         sort(nums.begin(), nums.end());
 
-        int zeroes_count = count(nums.begin(), nums.end(), 0);
-        if (zeroes_count >= N-1)
-            return 0;
+        unsigned long long two_smallest     = abs(1LL * nums[ 0 ]) * abs(1LL * nums[ 1 ]);
+        unsigned long long smallest_largest = abs(1LL * nums[ 0 ]) * abs(1LL * nums[N-1]);
+        unsigned long long two_largest      = abs(1LL * nums[N-2]) * abs(1LL * nums[N-1]);
 
-        if (nums[0] < 0 && nums[1] < 0)
-            result = max(result, 1LL * nums[0] * nums[1] * LARGEST_VAL);
-
-        if (nums[N-2] > 0 && nums[N-1] > 0)
-            result = max(result, 1LL * nums[N-2] * nums[N-1] * LARGEST_VAL);
-
-        if (nums[0] < 0 && nums[N-1] > 0)
-            result = max(result, 1LL * nums[0] * nums[N-1] * SMALLEST_VAL);
-        
-
-        return result;
-    }
-};
-
-
-
-
-/*
-    ------------
-    --- IDEA ---
-    ------------
-
-    TODO
-
-*/
-
-/* Time  Beats: 85.90% */
-/* Space Beats: 40.38% */
-
-/* Time  Complexity: O(N) */
-/* Space Complexity: O(1) */
-class Solution_Linear {
-public:
-    long long maxProduct(const vector<int>& nums)
-    {
-        long long largest        = 0;
-        long long second_largest = 0;
-
-        for (const int& num : nums)
-        {
-            long long abs_num = llabs(1LL * num);
-
-            if (abs_num >= largest)
-            {
-                second_largest = largest;
-                largest        = abs_num;
-            }
-            else if (abs_num > second_largest)
-            {
-                second_largest = abs_num;
-            }
-        }
-
-        return largest * second_largest * 1e5;
+        return max( {two_smallest, smallest_largest, two_largest} ) * 1LL * 1e5;
     }
 };
