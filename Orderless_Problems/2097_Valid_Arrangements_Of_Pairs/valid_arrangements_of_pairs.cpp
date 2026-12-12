@@ -1,7 +1,3 @@
-#include <iostream>
-#include <vector>
-#include <unordered_map>
-
 /*
     ============
     === HARD ===
@@ -71,6 +67,9 @@
 
 */
 
+#include <algorithm>
+#include <vector>
+#include <unordered_map>
 using namespace std;
 
 /*
@@ -82,153 +81,75 @@ using namespace std;
 
 */
 
-/* Time  Beats: 100.00% */
-/* Space Beats: 100.00% */
+/* Time  Beats: 51.61% */
+/* Space Beats: 50.75% */
 
-/* Time  Complexity: O(N) */
-/* Space Complexity: O(N) */
-class Solution_Hierholzer_Algorithm {
-public:
+/* Time  Complexity: O(E) */
+/* Space Complexity: O(E) */
+class Solution_Hierholzer {
+private:
+    vector<int> eulerian_path;
     unordered_map<int, vector<int>> adj_list;
-    unordered_map<int, int> net_outdegree; // net outnet_outdegree
-    vector<int> reverse_euler_path;
 
+    unordered_map<int, int> in_degree;
+    unordered_map<int, int> out_degree;
+
+public:
     vector<vector<int>> validArrangement(vector<vector<int>>& pairs)
     {
-        const int N = pairs.size();
-        adj_list.reserve(N);
-        net_outdegree.reserve(N);
+        const int E = pairs.size();
 
-        /* Builds an Adjacency_List, i.e. Graph */
-        for (auto& edge: pairs)
+        /* Build an Adjacency_List */
+        for (const auto& pair: pairs)
         {
-            int start = edge[0];
-            int end   = edge[1];
+            const int from = pair[0];
+            const int to   = pair[1];
 
-            adj_list[start].push_back(end);
-            net_outdegree[start]++;
-            net_outdegree[end]--;
+            adj_list[from].push_back(to); // directed edge
+
+            ++in_degree[to];
+            ++out_degree[from];
         }
 
-        int i0 = net_outdegree.begin()->first;
+        int start_node = pairs[0][0]; // default fallback
 
-        // Find start vertex for Euler path
-        for (auto& [node, outdegree]: net_outdegree)
+        /* Find start_node for Eulerian Path */
+        for (const auto& [node, vec_nodes] : adj_list)
         {
-            if (outdegree == 1)
+            if (out_degree[node] - in_degree[node] == 1)
             {
-                i0 = node;
+                start_node = node;
                 break;
             }
         }
 
-        euler(i0);
+        /* Find Eulerian Path */
+        dfs(start_node);
 
+        /* Reverse */
+        reverse(eulerian_path.begin(), eulerian_path.end());
+
+        /* Form pairs */
         vector<vector<int>> result;
-        result.reserve(N);
+        result.reserve(E);
 
-        for (int i = reverse_euler_path.size()-2; i >= 0; i--)
-            result.push_back({reverse_euler_path[i+1], reverse_euler_path[i]});
+        for (int i = 1; i < eulerian_path.size(); i++)
+            result.push_back({eulerian_path[i-1], eulerian_path[i]});
 
         return result;
     }
 
 private:
-    void euler(int curr_node)
+    void dfs(int node)
     {
-        vector<int> stack = {curr_node};
-
-        while ( ! stack.empty())
+        while ( ! adj_list[node].empty())
         {
-            curr_node = stack.back();
+            int next_node = adj_list[node].back();
+            adj_list[node].pop_back();
 
-            if (adj_list[curr_node].empty())
-            {
-                reverse_euler_path.push_back(curr_node);
-                stack.pop_back();
-            }
-            else
-            {
-                int next_node = adj_list[curr_node].back(); // Neighbor node
-                adj_list[curr_node].pop_back();
-                stack.push_back(next_node);
-            }
-        }
-    }
-};
-
-
-
-
-/*
-    ------------
-    --- IDEA ---
-    ------------
-
-    Same as above, but "euler" is implemented in Recursive way.
-
-*/
-
-/* Time  Beats: 100.00% */
-/* Space Beats: 100.00% */
-
-/* Time  Complexity: O(N) */
-/* Space Complexity: O(N) */
-class Solution_Recursive {
-public:
-    unordered_map<int, vector<int>> adj_list;
-    unordered_map<int, int> net_outdegree; // net outnet_outdegree
-    vector<int> reverse_euler_path;
-
-    vector<vector<int>> validArrangement(vector<vector<int>>& pairs)
-    {
-        const int N = pairs.size();
-        adj_list.reserve(N);
-        net_outdegree.reserve(N);
-
-        /* Builds an Adjacency_List, i.e. Graph */
-        for (auto& edge: pairs)
-        {
-            int start = edge[0];
-            int end   = edge[1];
-
-            adj_list[start].push_back(end);
-            net_outdegree[start]++;
-            net_outdegree[end]--;
+            dfs(next_node);
         }
 
-        int i0 = net_outdegree.begin()->first;
-
-        // Find start vertex for Euler path
-        for (auto& [node, outdegree]: net_outdegree)
-        {
-            if (outdegree == 1)
-            {
-                i0 = node;
-                break;
-            }
-        }
-
-        euler(i0);
-
-        vector<vector<int>> result;
-        result.reserve(N);
-
-        for (int i = reverse_euler_path.size()-2; i >= 0; i--)
-            result.push_back({reverse_euler_path[i+1], reverse_euler_path[i]});
-
-        return result;
-    }
-
-private:
-    void euler(int curr_node)
-    {
-        while ( ! adj_list[curr_node].empty())
-        {
-            int next_node = adj_list[curr_node].back();
-            adj_list[curr_node].pop_back();
-            euler(next_node);
-        }
-        reverse_euler_path.push_back(curr_node);   
+        eulerian_path.push_back(node);
     }
 };
