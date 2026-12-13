@@ -1,7 +1,3 @@
-#include <iostream>
-#include <vector>
-#include <queue>
-
 /*
     ==============
     === MEDIUM ===
@@ -90,6 +86,10 @@
 
 */
 
+#include <vector>
+#include <queue>
+using namespace std;
+
 /*
     ------------
     --- IDEA ---
@@ -102,52 +102,63 @@
 /* Time  Beats: 10.45% */
 /* Space Beats: 20.34% */
 
-/* Time  Complexity: O(m * logn) */
-/* Space Complexity: O(m) */
+/* Time  Complexity: O(M * logN) */
+/* Space Complexity: O(M)        */
 class Solution {
 public:
-    std::vector<int> assignTasks(std::vector<int>& servers, std::vector<int>& tasks)
+    vector<int> assignTasks(vector<int>& servers, vector<int>& tasks)
     {
-        std::priority_queue<std::vector<int>,
-                            std::vector<std::vector<int>>,
-                            std::greater<vector<int>>> free;
+        const int N = servers.size();
+        const int M = tasks.size();
+        vector<int> result(M, 0);
 
-        std::priority_queue<std::vector<int>,
-                            std::vector<std::vector<int>>,
-                            std::greater<vector<int>>> busy;
 
-        for (int i = 0; i < servers.size(); i++)
-            free.push(std::vector<int>{servers[i], i});
+        /////////////////
+        /// Min Heaps ///
+        /////////////////
 
-        std::vector<int> ans(tasks.size(), 0);
+        /* Busy */
+        priority_queue<vector<long long>,
+                       vector<vector<long long>>,
+                       greater<vector<long long>>> busy; // {time, weight, orig_idx}
 
-        int time = 0;
-        for (int i = 0; i < tasks.size(); i++)
+
+        /* Free */
+        priority_queue<vector<int>,
+                       vector<vector<int>>,
+                       greater<vector<int>>> free; // {weight, orig_idx}
+
+
+        for (int i = 0; i < N; i++)
+            free.push( {servers[i], i} );
+
+
+        long long curr_time = 0;
+        for (int i = 0; i < M; i++)
         {
-            time = std::max(time, i);
+            curr_time = max(curr_time, (long long)i);
 
             if (free.empty())
-                time = busy.top()[0];
+                curr_time = busy.top()[0];
 
-            while (!busy.empty() && time >= busy.top()[0])
+            while ( ! busy.empty() && curr_time >= busy.top()[0])
             {
-                // It's easier to read the Solution this way
-                int time_free = busy.top()[0];
-                int weight    = busy.top()[1];
-                int index     = busy.top()[2];
+                long long free_time = busy.top()[0]; // Used by min-heap "busy"
+                int       weight    = busy.top()[1];
+                int       orig_idx  = busy.top()[2];
                 busy.pop();
 
-                free.push( {weight, index} );
+                free.push( {weight, orig_idx} );
             }
-            // It's easier to read the Solution this way
-            int weight = free.top()[0];
-            int index  = free.top()[1];
+
+            int weight   = free.top()[0];
+            int orig_idx = free.top()[1];
             free.pop();
 
-            ans[i] = index;
-            busy.push( std::vector<int>{time + tasks[i], weight, index} );
+            result[i] = orig_idx;
+            busy.push( {curr_time + tasks[i], weight, orig_idx} );
         }
 
-        return ans;
+        return result;
     }
 };
