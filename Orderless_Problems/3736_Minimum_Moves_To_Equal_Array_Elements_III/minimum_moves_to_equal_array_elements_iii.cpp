@@ -84,3 +84,39 @@ public:
         return result;
     }
 };
+
+
+
+
+/*
+    ------------
+    --- IDEA ---
+    ------------
+
+    Single Pass.
+
+*/
+
+/* Time  Beats: 100.00% */
+/* Space Beats:  45.60% */
+
+/* Time  Complexity: O(N) */
+/* Space Complexity: O(1) */
+class Solution_Single_Pass {
+public:
+    int minMoves(vector<int>& nums)
+    {
+        const int N = nums.size();
+
+        int max_elem = 0;
+        int sum      = 0;
+        for (int i = 0; i < N; i++)
+        {
+            max_elem = max(max_elem, nums[i]);
+
+            sum += nums[i];
+        }
+
+        return N * max_elem - sum;
+    }
+};
