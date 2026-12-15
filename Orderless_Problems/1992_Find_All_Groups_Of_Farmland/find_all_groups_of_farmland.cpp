@@ -122,3 +122,85 @@ public:
         return result;
     }
 };
+
+
+
+
+/*
+    ------------
+    --- IDEA ---
+    ------------
+
+    TODO
+
+*/
+
+/* Time  Beats: 74.65% */
+/* Space Beats: 82.73% */
+
+/* Time  Complexity: O(ROWS * COLS) */
+/* Space Complexity: O(1)           */ // Excluding the "result"
+class Solution_DFS {
+public:
+    vector<vector<int>> findFarmland(vector<vector<int>>& land)
+    {
+        const int ROWS = land.size();
+        const int COLS = land[0].size();
+
+        vector<vector<int>> result;
+
+        for (int row = 0; row < ROWS; row++)
+        {
+            for (int col = 0; col < COLS; col++)
+            {
+                if (land[row][col] == 1)
+                {
+                    int& start_row = row;
+                    int& start_col = col;
+
+                    int end_row = row;
+                    int end_col = col;
+
+                    dfs(row, col, start_row, start_col, end_row, end_col, land);
+
+                    result.push_back( {start_row, start_col, end_row, end_col} );
+                }
+            }
+        }
+
+        // Restore original "land" grid
+        for (int row = 0; row < ROWS; row++)
+        {
+            for (int col = 0; col < COLS; col++)
+            {
+                if (land[row][col] == 2)
+                    land[row][col] = 1;
+            }
+        }
+
+        return result;
+    }
+
+private:
+    void dfs(int row, int col, int& start_row, int& start_col, int& end_row, int& end_col, vector<vector<int>>& land)
+    {
+        const int ROWS = land.size();
+        const int COLS = land[0].size();
+
+        if (row < 0 || col < 0 || row >= ROWS || col >= COLS)
+            return;
+
+        if (land[row][col] != 1)
+            return;
+
+        land[row][col] = 2; // Visited farmland
+
+        start_row = min(start_row, row);
+        start_col = min(start_col, col);
+        end_row = max(end_row, row);
+        end_col = max(end_col, col);
+
+        dfs(row+1, col, start_row, start_col, end_row, end_col, land); // Down
+        dfs(row, col+1, start_row, start_col, end_row, end_col, land); // Right
+    }
+};
