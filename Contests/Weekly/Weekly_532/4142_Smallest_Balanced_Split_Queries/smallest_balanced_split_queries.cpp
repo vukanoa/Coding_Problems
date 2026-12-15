@@ -98,7 +98,9 @@
 
 */
 
+#include <algorithm>
 #include <string>
+#include <unordered_map>
 #include <vector>
 using namespace std;
 
@@ -186,5 +188,99 @@ public:
         }
 
         return ans;
+    }
+};
+
+
+
+
+/*
+    ------------
+    --- IDEA ---
+    ------------
+
+    TODO
+
+*/
+
+/* Time  Beats: 87.27% */
+/* Space Beats: 72.23% */
+
+/* Time Complexity:  O(N  +  Q  +  26 * Q) */
+/* Space Complexity: O(N  +  Q  +  26    ) */
+class Solution_Optimized_Using_Memoization {
+public:
+    vector<int> balancedSplits(string s, vector<string>& queries)
+    {
+        const int N = s.size();
+        const int Q = queries.size();
+
+        vector<int> leftmost_idx (26, -1);
+        vector<int> rightmost_idx(26, -1);
+
+        for (int i = 0; i < N; i++)
+        {
+            char& chr = s[i];
+
+            if (leftmost_idx[chr - 'a'] == -1) // -1 <==> NOT assigned
+                leftmost_idx[chr - 'a'] = i;
+
+            rightmost_idx[chr - 'a'] = i;
+        }
+
+        vector<int> indices;
+        for (int chr_idx = 0; chr_idx < 26; chr_idx++)
+        {
+            if (leftmost_idx[chr_idx] == -1)
+                continue;
+
+            indices.push_back( leftmost_idx[chr_idx]);
+            indices.push_back(rightmost_idx[chr_idx]);
+        }
+
+        /* Sort */
+        sort(indices.begin(), indices.end());
+
+        unordered_map<string, int> memo;
+
+        vector<int> result;
+        for (const auto& query : queries)
+        {
+            if ( ! memo.count(query))
+                memo[query] = solve(s, indices, query);
+
+            result.push_back( memo[query] );
+        }
+
+        return result;
+    }
+
+private:
+    int solve(const string& s, const vector<int>& indices, const string& query)
+    {
+        const char& start_chr = query[0];
+        const char& end_chr   = query[1];
+
+        vector<int> vec;
+        for (int idx : indices)
+        {
+            if (start_chr <= s[idx] && s[idx] <= end_chr)
+                vec.push_back(idx);
+        }
+
+        int distinct = vec.size() / 2; // Distinct character count
+        if (distinct == 0)
+            return 0;
+
+        // THis is checking whether the last occurrence of the "distinct"-th
+        // character is strictly before the first occurrence of the
+        // "(distinct + 1)"-th character.
+        //
+        // if it is then
+        //     that index IS the SMALLEST BALANCED SPLIT,
+        // else
+        //     NO balanced split exists.
+        //
+        return vec[distinct - 1] < vec[distinct] ? vec[distinct - 1] : -1;
     }
 };
