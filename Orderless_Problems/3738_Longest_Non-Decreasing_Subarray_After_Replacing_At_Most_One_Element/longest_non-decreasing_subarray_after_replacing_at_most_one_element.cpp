@@ -52,6 +52,7 @@
 
 */
 
+#include <algorithm>
 #include <vector>
 using namespace std;
 
@@ -97,5 +98,55 @@ public:
         }
 
         return longest_len;
+    }
+};
+
+
+
+
+/*
+    ------------
+    --- IDEA ---
+    ------------
+
+    TODO
+
+*/
+
+/* Time  Beats: 66.79% */
+/* Space Beats: 61.62% */
+
+/* Time  Complexity: O(N) */
+/* Space Complexity: O(N) */
+class Solution_Simpler {
+public:
+    int longestSubarray(vector<int>& nums)
+    {
+        const int N = nums.size();
+
+        vector<int> left(N, 1);   // Non-decreasing run ending at i
+        vector<int> right(N, 1);  // Non-decreasing run starting at i
+
+        for (int i = 1; i < N; i++)
+        {
+            if (nums[i - 1] <= nums[i])
+                left[i] = left[i - 1] + 1;
+        }
+
+        for (int i = N - 2; i >= 0; i--)
+        {
+            if (nums[i] <= nums[i + 1])
+                right[i] = right[i + 1] + 1;
+        }
+
+        int result = min(*max_element(left.begin(), left.end()) + 1, N);
+
+        for (int i = 1; i < N - 1; i++)
+        {
+            if (nums[i - 1] <= nums[i + 1])
+                result = max(result, left[i - 1] + 1 + right[i + 1]);
+        }
+
+        return result;
     }
 };
