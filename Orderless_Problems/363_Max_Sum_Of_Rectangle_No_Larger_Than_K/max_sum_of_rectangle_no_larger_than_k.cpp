@@ -73,7 +73,7 @@ using namespace std;
 
 /* Time Complexity: O(min(M, N)^2 * max(M, N) * log(max(M, N))) */
 /* Space Complexity: O(max(M, N))                               */
-class Solution_2 {
+class Solution {
 public:
     int maxSumSubmatrix(vector<vector<int>>& matrix, int k)
     {
@@ -114,6 +114,82 @@ public:
                 }
 
                 result = max(result, max_subarray_sum);
+            }
+        }
+
+        return result;
+    }
+};
+
+
+
+
+/*
+    ------------
+    --- IDEA ---
+    ------------
+
+    TODO
+
+*/
+
+/* Time  Beats: 32.52% */
+/* Space Beats: 44.27% */
+
+/* Time Complexity: O(min(M,N)^2 * max(M,N) * log(max(M,N))) */
+/* Space Complexity: O(M * N)                                */
+class Solution_Follow_Up {
+public:
+    int maxSumSubmatrix(vector<vector<int>>& matrix, int k)
+    {
+        const int ROWS = matrix.size();
+        const int COLS = matrix[0].size();
+
+        /* Transpose if rows are smaller than columns */
+        if (ROWS < COLS)
+        {
+            vector<vector<int>> transposed_matrix(COLS, vector<int>(ROWS));
+
+            for (int row = 0; row < ROWS; row++)
+            {
+                for (int col = 0; col < COLS; col++)
+                    transposed_matrix[col][row] = matrix[row][col];
+            }
+
+            matrix = std::move(transposed_matrix);
+        }
+
+        const int M = matrix.size();
+        const int N = matrix[0].size();
+
+        int result = INT_MIN;
+
+        for (int left = 0; left < N; left++)
+        {
+            vector<int> row_sums(M, 0);
+
+            for (int right = left; right < N; right++)
+            {
+                for (int row = 0; row < M; row++)
+                    row_sums[row] += matrix[row][right];
+
+                /* Find the maximum subarray sum <= k */
+                set<int> prefix_sums;
+                prefix_sums.insert(0);
+
+                int prefix_sum = 0;
+
+                for (const int& sum : row_sums)
+                {
+                    prefix_sum += sum;
+
+                    auto it = prefix_sums.lower_bound(prefix_sum - k);
+
+                    if (it != prefix_sums.end())
+                        result = max(result, prefix_sum - *it);
+
+                    prefix_sums.insert(prefix_sum);
+                }
             }
         }
 
