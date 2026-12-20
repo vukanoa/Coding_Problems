@@ -166,3 +166,53 @@ private:
         return memo[idx][prev_elem] = result;
     }
 };
+
+
+
+
+/*
+    ------------
+    --- IDEA ---
+    ------------
+
+    Same idea as above, though written using a Bottom-Up Tabulation approach.
+
+*/
+
+/* Time  Beats: 63.11% */
+/* Space Beats: 53.99% */
+
+/* Time  Complexity: O(N) */
+/* Space Complexity: O(N) */
+class Solution_Bottom_Up__Tabulation {
+public:
+    int countGoodArrays(vector<int>& nums)
+    {
+        const int MOD = 1e9 + 7;
+        const int N = nums.size();
+
+        vector<long long> dp(102, 0);
+        for (int i = 1; i <= nums[0]; i++)
+            dp[i] = 1;
+        
+        for (int i = 1; i < N; i++)
+        {
+            vector<long long> next_dp(102, 0);
+
+            for (int val = 1; val <= nums[i]; val++)
+            {
+                next_dp[val] = dp[val];
+                next_dp[val] = (next_dp[val] + dp[val - 1]) % MOD;
+                next_dp[val] = (next_dp[val] + dp[val + 1]) % MOD;
+            }
+
+            dp = std::move(next_dp);
+        }
+
+        long long result = 0LL;
+        for (int i = 1; i <= nums[N - 1]; i++)
+            result = (result + dp[i]) % MOD;
+        
+        return result;
+    }
+};
