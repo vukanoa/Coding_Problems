@@ -48,6 +48,8 @@
 
 */
 
+#include <cstring>
+#include <numeric>
 #include <vector>
 using namespace std;
 
@@ -65,7 +67,7 @@ using namespace std;
 
 /* Time  Complexity: O(N * sum) */
 /* Space Complexity: O(N)       */
-class Solution {
+class Solution_Bottom_Up__Tabulation {
 public:
     bool splitArraySameAverage(vector<int>& nums)
     {
@@ -98,5 +100,73 @@ public:
         }
 
         return false;
+    }
+};
+
+
+
+
+/*
+    ------------
+    --- IDEA ---
+    ------------
+
+    TODO
+
+*/
+
+/* Time  Beats: 37.37% */
+/* Space Beats: 17.53% */
+
+/* Time  Complexity: O(N * sum) */
+/* Space Complexity: O(N * sum) */
+class Solution_Top_Down_Memoization {
+private:
+    vector<vector<int>> memo;
+
+public:
+    bool splitArraySameAverage(vector<int>& nums)
+    {
+        const int N = nums.size();
+
+        if (N <= 1)
+            return false;
+
+        int sum = accumulate(nums.begin(), nums.end(), 0);
+
+        memo.assign(N, vector<int>(sum + 1, -1));
+
+        for (int len = 1; len < N; len++)
+        {
+            if ((sum * len) % N != 0)
+                continue;
+
+            int target = sum * len / N;
+            int mask = solve(0, target, nums);
+
+            if (mask & (1 << len))
+                return true;
+        }
+
+        return false;
+    }
+
+private:
+    int solve(int idx, int sum, const vector<int>& nums)
+    {
+        const int N = nums.size();
+
+        if (idx == N)
+            return sum == 0 ? 1 : 0;
+
+        if (memo[idx][sum] != -1)
+            return memo[idx][sum];
+
+        memo[idx][sum] = solve(idx + 1, sum, nums);
+
+        if (sum >= nums[idx])
+            memo[idx][sum] |= solve(idx + 1, sum - nums[idx], nums) << 1;
+
+        return memo[idx][sum];
     }
 };
