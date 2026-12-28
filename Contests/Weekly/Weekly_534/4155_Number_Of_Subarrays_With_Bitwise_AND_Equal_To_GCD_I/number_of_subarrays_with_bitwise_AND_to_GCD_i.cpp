@@ -45,6 +45,8 @@
 */
 
 #include <numeric>
+#include <utility>
+#include <map>
 #include <vector>
 using namespace std;
 
@@ -53,7 +55,8 @@ using namespace std;
     --- IDEA ---
     ------------
 
-    TODO
+    All 3 Solutions in this file are effectively the same, though some people
+    might prefer one implemention over the remaining two.
 
 */
 
@@ -85,21 +88,21 @@ public:
             vector<Group> curr_groups;
             curr_groups.push_back( {nums[i], nums[i], 1} ); // Subarray [i, i]
 
-            for (const Group& group : prev_groups)
+            for (const Group& prev_group : prev_groups)
             {
-                int new_AND_val = group.AND_val & nums[i];
-                int new_GCD_val = my_gcd(group.GCD_val, nums[i]);
+                int new_AND_val = prev_group.AND_val & nums[i];
+                int new_GCD_val = my_gcd(prev_group.GCD_val, nums[i]);
 
                 const int SIZE = curr_groups.size();
 
                 if (curr_groups[SIZE-1].AND_val == new_AND_val &&
                     curr_groups[SIZE-1].GCD_val == new_GCD_val)
                 {
-                    curr_groups[SIZE-1].count += group.count;
+                    curr_groups[SIZE-1].count += prev_group.count;
                 }
                 else
                 {
-                    curr_groups.push_back( {new_AND_val, new_GCD_val, group.count} );
+                    curr_groups.push_back( {new_AND_val, new_GCD_val, prev_group.count} );
                 }
             }
 
@@ -142,12 +145,63 @@ private:
 
 */
 
+/* Time  Beats: 50.00% */
+/* Space Beats: 30.00% */
+
+/* Time  Complexity: O(N * log(MAX(nums))) */
+/* Space Complexity: O(N)                  */
+class Solution_2 {
+public:
+    long long countSubarrays(vector<int>& nums)
+    {
+        map<pair<int, int>, long long> prev;
+
+        long long result = 0;
+
+        for (const int& num : nums)
+        {
+            map<pair<int, int>, long long> curr;
+
+            ++curr[ {num, num} ];
+
+            for (const auto& [values, count] : prev)
+            {
+                int and_val = values.first & num;
+                int gcd_val = std::gcd(values.second, num);
+
+                curr[ {and_val, gcd_val} ] += count;
+            }
+
+            for (const auto& [values, count] : curr)
+            {
+                if (values.first == values.second)
+                    result += count;
+            }
+
+            prev = std::move(curr);
+        }
+
+        return result;
+    }
+};
+
+
+
+/*
+    ------------
+    --- IDEA ---
+    ------------
+
+    TODO
+
+*/
+
 /* Time  Beats: 99.89% */
 /* Space Beats: 83.40% */
 
 /* Time  Complexity: O(N * log(MAX(nums))) */
 /* Space Complexity: O(N)                  */
-class Solution_2 {
+class Solution_3 {
 public:
     long long countSubarrays(vector<int>& nums)
     {
@@ -159,31 +213,31 @@ public:
 
         int valid = 0;
 
-        for (int curr_idx = 0; curr_idx < N; curr_idx++)
+        for (int right_idx = 0; right_idx < N; right_idx++)
         {
-            AND_values[curr_idx] = nums[curr_idx];
-            GCD_values[curr_idx] = nums[curr_idx];
+            AND_values[right_idx] = nums[right_idx];
+            GCD_values[right_idx] = nums[right_idx];
 
             ++valid;
 
-            for (int prev_idx = curr_idx-1; prev_idx >= 0; prev_idx--)
+            for (int left_idx = right_idx-1; left_idx >= 0; left_idx--)
             {
-                int new_AND_val = AND_of(AND_values[prev_idx], nums[curr_idx]);
-                int new_GCD_val = GCD_of(GCD_values[prev_idx], nums[curr_idx]);
+                int new_AND_val = AND_of(AND_values[left_idx], nums[right_idx]);
+                int new_GCD_val = GCD_of(GCD_values[left_idx], nums[right_idx]);
 
-                if (new_AND_val == AND_values[prev_idx] &&
-                    new_GCD_val == GCD_values[prev_idx])
+                if (new_AND_val == AND_values[left_idx] &&
+                    new_GCD_val == GCD_values[left_idx])
                 {
                     break;
                 }
 
-                if (AND_values[prev_idx] == GCD_values[prev_idx])
+                if (AND_values[left_idx] == GCD_values[left_idx])
                     --valid;
 
-                AND_values[prev_idx] = new_AND_val;
-                GCD_values[prev_idx] = new_GCD_val;
+                AND_values[left_idx] = new_AND_val;
+                GCD_values[left_idx] = new_GCD_val;
 
-                if (AND_values[prev_idx] == GCD_values[prev_idx])
+                if (AND_values[left_idx] == GCD_values[left_idx])
                     ++valid;
             }
 
@@ -194,12 +248,12 @@ public:
     }
 
 private:
-    int AND_of(int a, int b)
+    static inline long long AND_of(long long a, long long b)
     {
         return a & b;
     }
 
-    int GCD_of(int a, int b)
+    static inline long long GCD_of(long long a, long long b)
     {
         return std::gcd(a, b);
     }
