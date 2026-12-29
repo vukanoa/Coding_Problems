@@ -54,6 +54,7 @@
 */
 
 #include <map>
+#include <unordered_map>
 #include <vector>
 using namespace std;
 
@@ -109,6 +110,80 @@ public:
         if (result.size() != N/2)
             return {};
         
+        return result;
+    }
+};
+
+
+
+
+/*
+    ------------
+    --- IDEA ---
+    ------------
+
+    TODO
+
+*/
+
+/* Time  Beats: 92.01% */
+/* Space Beats: 47.08% */
+
+/* Time  Complexity: O(N) */
+/* Space Complexity: O(N) */
+class Solution_Linear {
+public:
+    vector<int> findOriginalArray(vector<int>& changed)
+    {
+        const int N = changed.size();
+        vector<int> result;
+
+        if (N & 1)
+            return {};
+
+        unordered_map<int,int> freq;
+        for (int i = 0; i < N; i++)
+            ++freq[changed[i]];
+
+        for (const auto& [num, count] : freq)
+        {
+            if (num == 0)
+            {
+                if (count & 1)
+                    return {};
+
+                result.insert(result.end(), count / 2, 0);
+            }
+            else if (freq[num] > 0)
+            {
+                int current = num;
+
+                // Walk down the chain
+                while (current % 2 == 0 && freq.count(current / 2))
+                    current /= 2;
+
+                // Walk up and process all numbers within the chain
+                while (freq.count(current))
+                {
+                    if (freq[current] > 0)
+                    {
+                        result.insert(result.end(), freq[current], current);
+
+                        if (freq[2 * current] < freq[current])
+                            return {};
+
+                        freq[2 * current] -= freq[current];
+                        freq[current] = 0;
+                    }
+
+                    current *= 2;
+                }
+            }
+        }
+
+        if (result.size() != N / 2)
+            return {};
+
         return result;
     }
 };
