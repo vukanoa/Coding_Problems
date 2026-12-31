@@ -1,6 +1,3 @@
-#include <iostream>
-#include <vector>
-
 /*
     ============
     === EASY ===
@@ -51,58 +48,24 @@
 
 */
 
+#include <bitset>
+#include <vector>
+using namespace std;
+
 /*
     ------------
     --- IDEA ---
     ------------
 
-    Create an unordered map and counter frequencies of all the nodes that are
-    appearing in "edges" matrix.
+    All nodes but one have a degree of exactly 1.
+    Why?
 
-    The one that appears the most is certainly the center. It's logically not
-    possible to be otherwise.
+    Because each non-star node is connected ONLY to the star-node.
 
-    Therefore, after we've created an unordered map, just go through it and
-    find the node that corresponds to the greatest frequency in the matrix
-    "edges".
+    Therefore, as soon as we find a node that has a degree of 2, we return it
+    since that is CERTAINLY a star-node.
 
 */
-
-/* Time  Beats: 21.23% */
-/* Space Beats: 26.17% */
-
-/* Time  Complexity: O(n) */
-/* Space Complexity: O(n) */
-class Solution {
-public:
-    int findCenter(std::vector<std::vector<int>>& edges)
-    {
-        std::unordered_map<int, int> umap;
-        for (auto& edge : edges)
-        {
-            umap[edge[0]]++;
-            umap[edge[1]]++;
-        }
-
-        int max_elem = INT_MIN;
-        int result;
-
-        for (auto& pair : umap)
-        {
-            if (max_elem < pair.second)
-            {
-                max_elem = pair.second;
-                result   = pair.first;
-            }
-        }
-
-        return result;
-    }
-};
-
-
-
-
 /*
     ------------
     --- IDEA ---
@@ -112,28 +75,29 @@ public:
 
 */
 
-/* Time  Beats: 99.21% */
-/* Space Beats: 40.94% */
+/* Time  Beats: 100.00% */
+/* Space Beats:  27.42% */
 
-/* Time  Complexity: O(n) */
-/* Space Complexity: O(n) */
+/* Time  Complexity: O(N) */
+/* Space Complexity: O(N) */
 class Solution {
 public:
-    int findCenter(std::vector<std::vector<int>>& edges)
+    int findCenter(vector<vector<int>>& edges)
     {
-        ios_base::sync_with_stdio(0), cin.tie(0), cout.tie(0); // Accelerates
-        
-        std::bitset<100000> visited = 0;
+        static constexpr int MAX_N = 1e5;
 
-        for(auto& edge: edges)
+        bitset<MAX_N + 1> visited = 0;
+
+        for (const auto& edge: edges)
         {
-            if (visited[edge[0]])
-                return edge[0];
+            const int& u = edge[0];
+            const int& v = edge[1];
 
-            if (visited[edge[1]])
-                return edge[1];
+            if (visited[u]) return u;
+            if (visited[v]) return v;
 
-            visited[edge[0]] = visited[edge[1]] = 1;
+            visited[u] = 1;
+            visited[v] = 1;
         }
 
         return -1;
@@ -148,7 +112,8 @@ public:
     --- IDEA ---
     ------------
 
-    TODO
+    Star-node CERTAINLY appears in ALL edges. Therefore, just find out which
+    node appears twice in the first two edges.
 
 */
 
@@ -157,10 +122,22 @@ public:
 
 /* Time  Complexity: O(1) */
 /* Space Complexity: O(1) */
-class Solution {
+class Solution_Constant {
 public:
-    int findCenter(std::vector<std::vector<int>>& edges)
+    int findCenter(vector<vector<int>>& edges)
     {
-        return edges[0][0] == edges[1][0] ? edges[0][0] : (edges[0][0]==edges[1][1] ? edges[0][0] : edges[0][1]);
+        const int& one_src = edges[0][0];
+        const int& one_dst = edges[0][1];
+
+        const int& two_src = edges[1][0];
+        const int& two_dst = edges[1][1];
+
+        if (one_src == two_src ||
+            one_src == two_dst)
+        {
+            return one_src;
+        }
+
+        return one_dst;
     }
 };
