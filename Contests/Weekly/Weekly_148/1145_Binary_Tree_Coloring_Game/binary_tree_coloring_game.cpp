@@ -60,6 +60,7 @@
 */
 
 #include <vector>
+#include <algorithm>
 using namespace std;
 
 // Definition for a binary tree node.
@@ -158,5 +159,60 @@ private:
 
             get_size(neighbor, node, component_size);
         }
+    }
+};
+
+
+
+
+/*
+    ------------
+    --- IDEA ---
+    ------------
+
+    Practically the same idea, but instead of converting it to adj_list, we
+    do it using TreeNode, as it's most likely intended.
+
+    However, I wanted to show that it's possible to solve it the other way
+    around if that's what you're more comfortable with.
+
+*/
+
+/* Time  Beats: 100.00% */
+/* Space Beats:  5.03% */
+
+/* Time  Complexity: O(N) */
+/* Space Complexity: O(N) */
+class Solution_Elegant {
+public:
+    TreeNode* selected_node = nullptr;
+
+    bool btreeGameWinningMove(TreeNode* root, int n, int x)
+    {
+        vector<int> subtree_size(n + 1, 0);
+
+        /* Calculate sizes(i.e. number of components) in each subtree */
+        dfs(root, x, subtree_size);
+
+        int left_subtree_size   = selected_node->left  ? subtree_size[selected_node->left->val]  : 0;
+        int right_subtree_size  = selected_node->right ? subtree_size[selected_node->right->val] : 0;
+        int parent_subtree_size = n - subtree_size[x];
+
+        return max( {left_subtree_size, right_subtree_size, parent_subtree_size} ) > n / 2;
+    }
+
+private:
+    int dfs(TreeNode* node, int x, vector<int>& subtree_size)
+    {
+        if ( ! node)
+            return 0;
+
+        if (node->val == x)
+            selected_node = node;
+
+        int left_subtree_size  = dfs(node->left,  x, subtree_size);
+        int right_subtree_size = dfs(node->right, x, subtree_size);
+
+        return subtree_size[node->val] = 1 + left_subtree_size + right_subtree_size;
     }
 };
