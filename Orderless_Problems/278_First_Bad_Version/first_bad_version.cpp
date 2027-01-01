@@ -60,41 +60,32 @@
     --- IDEA ---
     ------------
 
-    Basic Binary Search. Since we're told that if there is one bad version that
-    all the following are also bad, that means we must find "leftmost bad" or
-    "the earliest bad version" from given n version.
+    Basic Binary Search.
 
-    Since we're told that we should minimize that number of API calls, that
-    highly indicates we shall use BinarySearch.
 */
 
 /* Time  Beats: 100.00% */
-/* Space Beats:  58.01% */
+/* Space Beats:  67.24% */
 
-/* Time  Complexity: O(logn) */
-/* Space Complexity: O(1) */
+/* Time  Complexity: O(log2(n)) */
+/* Space Complexity: O(1)       */
 class Solution {
 public:
     int firstBadVersion(int n)
     {
-        int first_bad = INT_MAX;
+        int low  = 1;
+        int high = n;
 
-        int left  = 1;
-        int right = n;
-
-        while (left <= right)
+        while (low < high)
         {
-            int mid = left + (right - left) / 2;
+            int mid = low + (high - low) / 2; // Low leaning mid
 
-            if (isBadVersion(mid))
-            {
-                first_bad = mid;
-                right = mid - 1;
-            }
+            if ( ! isBadVersion(mid))
+                low = mid + 1;
             else
-                left = mid + 1;
+                high = mid;
         }
 
-        return first_bad;
+        return low; // Or "high" it does NOT matter since here they're the same.
     }
 };
