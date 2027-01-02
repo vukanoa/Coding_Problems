@@ -82,115 +82,104 @@ using namespace std;
     ------------
 
     TODO
-    (Digit DP)
 
 */
 
 /* Time  Beats: 72.88% */
 /* Space Beats: 90.68% */
 
-/* Time  Complexity: O(16 * 2 * 2 * 11 * 11 * 10) */
-/* Space Complexity: O(16 * 2 * 2 * 11 * 11)      */
+/* Time  Complexity: O(16 * 2 * 2 * 11 * 11) */
+/* Space Complexity: O(16 * 2 * 2 * 11 * 11) */
 class Solution {
+private:
+    long long memo[16][2][11][11];
+    long long memo_count[16][2];
+
 public:
-    struct Node {
-        long long waviness;
-        long long count;
-    };
-
-    string s;
-
-    Node    memo[17][2][2][11][11];
-    bool visited[17][2][2][11][11];
     long long totalWaviness(long long num1, long long num2)
     {
-        return solve(num2) - solve(num1 - 1);
+        return prefix_waviness(num2) - prefix_waviness(num1 - 1);
     }
 
 private:
-    /*
-        tight   = Are we still equal to N's prefix?
-        started = Have we started building a number yet?
-
-        prev_2  = 2nd digit to the left of the current one
-        prev_1  = 1st digit to the left of the current one
-    */
-    Node dfs(int idx, int tight, int started, int prev2, int prev1)
+    long long prefix_waviness(long long num)
     {
-        // Base case: we have processed all digits
-        if (idx == s.size())
-            return {0, 1};
+        if (num <= 0)
+            return 0;
 
-        if (visited[idx][tight][started][prev2][prev1])
-            return memo[idx][tight][started][prev2][prev1];
+        string str_num = to_string(num);
 
-        visited[idx][tight][started][prev2][prev1] = true;
+        /* Memset */
+        memset(memo, 0xff, sizeof(memo));
+        memset(memo_count, 0xff, sizeof(memo_count));
 
-        long long total_waviness = 0;
-        long long total_count    = 0;
+        return solve(0, 1, -1, -1, str_num);
+    }
 
-        // If tight=1 then limit will be digit at the idx else limit can be 9
-        int limit = tight ? s[idx] - '0' : 9;
+    long long solve(int idx, bool tight, int prev_prev_digit, int prev_digit, const string& str_num)
+    {
+        const int N = str_num.size();
 
-        for (int d = 0; d <= limit; d++) // d <==> digit
+        if (idx == N)
+            return 0;
+
+        if (memo[idx][tight][prev_prev_digit + 1][prev_digit + 1] != -1)
+            return memo[idx][tight][prev_prev_digit + 1][prev_digit + 1];
+
+        int limit_digit = tight ? str_num[idx] - '0' : 9;
+
+        long long skip = 0LL;
+        long long take = 0LL;
+
+        for (int curr_digit = 0; curr_digit <= limit_digit; curr_digit++)
         {
-            // If we were tight and we chose max allowed digit then we remain
-            // tight
-            int next_tight = tight && (d == limit);
+            bool next_tight = tight && (curr_digit == limit_digit);
 
-            if ( ! started && d == 0) // Skipping leading zeroes
+            if (prev_digit == -1 && curr_digit == 0)
             {
-                Node child = dfs(idx + 1, next_tight, 0, 10, 10);
-
-                total_waviness += child.waviness;
-                total_count    += child.count;
+                skip += solve(idx + 1, next_tight, -1, -1, str_num);
             }
-            else // Non-leading zero case
+            else
             {
-                int prev_2;
-                int prev_1;
-                long long add = 0;
+                int contribution = 0;
 
-                if ( ! started)
+                if (prev_prev_digit != -1)
                 {
-                    prev_2 = 10;
-                    prev_1 = d;
-                }
-                else
-                {
-                    if (prev2 != 10) // Checking peak or valley
+                    if ((prev_digit > prev_prev_digit && prev_digit > curr_digit) ||
+                        (prev_digit < prev_prev_digit && prev_digit < curr_digit))
                     {
-                        bool peak   = (prev1 > prev2 && prev1 > d);
-                        bool valley = (prev1 < prev2 && prev1 < d);
-
-                        if (peak || valley)
-                            add = 1;
+                        contribution = 1;
                     }
-
-                    prev_2 = prev1;
-                    prev_1 = d;
                 }
 
-                Node child = dfs(idx + 1, next_tight, 1, prev_2, prev_1);
-
-                total_waviness += child.waviness + add * child.count;
-                total_count    += child.count;
+                take += contribution * count(idx + 1, next_tight, str_num) +
+                        solve(idx + 1, next_tight, prev_digit, curr_digit, str_num);
             }
         }
 
-        return memo[idx][tight][started][prev2][prev1] = {total_waviness, total_count};
+        return memo[idx][tight][prev_prev_digit + 1][prev_digit + 1] = skip + take;
     }
 
-    long long solve(long long n)
+    long long count(int idx, bool tight, const string& str_num)
     {
-        if (n <= 0)
-            return 0;
+        const int N = str_num.size();
 
-        s = to_string(n);
+        if (idx == N)
+            return 1;
 
-        /* Memset */
-        memset(visited, 0, sizeof(visited));
+        if (memo_count[idx][tight] != -1)
+            return memo_count[idx][tight];
 
-        return dfs(0, 1, 0, 10, 10).waviness;
+        int limit_digit = tight ? str_num[idx] - '0' : 9;
+
+        long long result = 0LL;
+        for (int digit = 0; digit <= limit_digit; digit++)
+        {
+            bool next_tight = tight && (digit == limit_digit);
+
+            result += count(idx+1, next_tight, str_num);
+        }
+
+        return memo_count[idx][tight] = result;
     }
 };
